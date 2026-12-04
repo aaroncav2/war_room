@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# Ensure ads.js is loaded before </body>
+if ! grep -q 'ads\.js' www/index.html; then
+  sed -i 's#</body>#<script src="ads.js"></script></body>#' www/index.html
+fi
 sed -i "s/minSdkVersion = [0-9]*/minSdkVersion = 24/" android/variables.gradle
 APP_ID=$(node -p "require('./www/admob.config.json').appId")
 MANIFEST=android/app/src/main/AndroidManifest.xml
@@ -14,7 +18,7 @@ fi
 # version (Play requires versionCode to increase each upload)
 VC=${VERSION_CODE:-1}
 sed -i "s/versionCode [0-9]*/versionCode $VC/" android/app/build.gradle
-sed -i "s/versionName \"[^\"]*\"/versionName \"1.0.$VC\"/" android/app/build.gradle
+sed -i "s/versionName \"[^\"]*\"/versionName \"2.0.$VC\"/" android/app/build.gradle
 # release signing from env (only if keystore provided)
 if [ -n "${KEYSTORE_PATH:-}" ]; then
 cat >> android/app/build.gradle <<GRADLE
